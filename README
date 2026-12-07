@@ -1,0 +1,73 @@
+# SQL Tutor
+
+SQL Tutor helps students learn SQL by asking questions in English. Choose a practice database or upload a spreadsheet, generate a SQLite query with an explanation, and run it to see the matching rows.
+
+## Run locally on macOS
+
+You’ll need Python 3.13, a Groq API key, and an internet connection for SQL generation. The project was developed with Python 3.13.11.
+
+Open a terminal in the project folder. If you saved it under `~/Projects/sql-tutor`, run:
+
+```bash
+cd "$HOME/Projects/sql-tutor"
+```
+
+### First-time setup
+
+Create a virtual environment and install the dependencies:
+
+```bash
+python3.13 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+```
+
+Create your local configuration if it doesn’t already exist:
+
+```bash
+cp -n .env.example .env
+```
+
+Open `.env` in your editor and enter your Groq API key after `GROQ_API_KEY=`. The model used during development was `openai/gpt-oss-20b`. Keep `.env` private. The first lesson search also needs internet access to download the embedding model.
+
+### Start the app
+
+From the project folder, run:
+
+```bash
+.venv/bin/python -m streamlit run app.py
+```
+
+Open the local URL printed in the terminal, usually `http://localhost:8501`. Press `Ctrl+C` in the terminal to stop the app. Use the same command to start it again.
+
+## Practice with demo data
+
+1. Open **Practice with demo data** and explore the `customers` and `orders` tables.
+2. Select **Which customers have never placed an order?**
+3. Click **Generate SQL** to see the query and explanation.
+4. Click **Run query**. The result should identify **Neha**, customer ID `3`. Her ID appears in `customers` and has no matching row in `orders`.
+
+## Ask about your own data
+
+1. Open **Upload my data** and choose a `.csv`, `.xls`, or `.xlsx` file. For Excel, select the sheets you want to import.
+2. Give each table a unique name and choose its column types. Use `TEXT` for identifiers such as `0014` to preserve leading zeros, `INTEGER` for whole numbers, and `REAL` for decimals.
+3. Click **Import tables** and review the imported schema. For a question involving two tables, confirm the columns that link them.
+4. Ask a question, click **Generate SQL**, review the explanation, and click **Run query**.
+
+For a quick test, save the following as `books.csv`:
+
+```csv
+title,price
+Book A,500
+Book B,650
+Book C,450
+```
+
+Import it as `books` with `price` set to `INTEGER`. Ask **“Which books cost at least 500? Show their titles and prices, most expensive first.”** The expected results are **Book B (650)** followed by **Book A (500)**.
+
+## How the tutor works
+
+1. **Retrieve a lesson.** Sentence Transformers ranks the SQL lessons by how closely they match the student’s question.
+2. **Generate SQL.** The app sends Groq the question, SQLite schema, confirmed relationships, and retrieved lesson. Uploaded data rows stay in the local app.
+3. **Run the query.** When the student clicks **Run query**, Python executes the generated SQL against a read-only copy of the session’s SQLite database. The interface displays up to 100 result rows.
+
+The app uses Streamlit for the interface, pandas for file imports, SQLite for storage and query execution, and Groq for SQL generation. Uploaded databases are held in session memory. Start a new session and you’ll need to import your files again.

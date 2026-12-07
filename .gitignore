@@ -1,0 +1,22 @@
+# API keys and local secrets
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Python environments and generated files
+.venv/
+.venv-check/
+__pycache__/
+*.pyc
+
+# Local backup and macOS files
+app_step3_backup.py
+.DS_Store
+
+# Private uploads and local databases
+private_data/
+uploads/
+*.db
+*.sqlite
+*.sqlite3
